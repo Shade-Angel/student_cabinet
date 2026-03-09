@@ -30,7 +30,7 @@
                         <label class="form-label fw-semibold">Имя</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input type="text" name="first_name" class="form-control" placeholder="Иван" value="{{ form.first_name.value|default:'' }}" required>
+                            <input oninput="checkXSS()" id="Name" type="text" name="first_name" class="form-control" placeholder="Иван" value="{{ form.first_name.value|default:'' }}" required>
                         </div>
                         {% if form.first_name.errors %}
                             <div class="text-danger small mt-1">
@@ -44,7 +44,7 @@
                         <label class="form-label fw-semibold">Фамилия</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-user"></i></span>
-                            <input type="text" name="last_name" class="form-control" placeholder="Иванов" value="{{ form.last_name.value|default:'' }}" required>
+                            <input oninput="checkXSS()"  id="lastName" type="text" name="last_name" class="form-control" placeholder="Иванов" value="{{ form.last_name.value|default:'' }}" required>
                         </div>
                         {% if form.last_name.errors %}
                             <div class="text-danger small mt-1">
@@ -61,7 +61,7 @@
                         <label class="form-label fw-semibold">Логин</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-at"></i></span>
-                            <input type="text" name="username" class="form-control" placeholder="ivanov2024" value="{{ form.username.value|default:'' }}" required>
+                            <input oninput="checkXSS()"  id="login" type="text" name="username" class="form-control" placeholder="ivanov2024" value="{{ form.username.value|default:'' }}" required>
                         </div>
                         {% if form.username.errors %}
                             <div class="text-danger small mt-1">
@@ -75,7 +75,7 @@
                         <label class="form-label fw-semibold">Email</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                            <input type="email" name="email" class="form-control" placeholder="example@email.com" value="{{ form.email.value|default:'' }}" required>
+                            <input oninput="checkXSS()"  id="email" type="email" name="email" class="form-control" placeholder="example@email.com" value="{{ form.email.value|default:'' }}" required>
                         </div>
                         {% if form.email.errors %}
                             <div class="text-danger small mt-1">
@@ -92,7 +92,7 @@
                         <label class="form-label fw-semibold">Группа</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-users"></i></span>
-                            <input type="text" name="group" class="form-control" placeholder="ТОП-101Б" value="{{ form.group.value|default:'' }}" required>
+                            <input oninput="checkXSS()"  id="group" type="text" name="group" class="form-control" placeholder="ТОП-101Б" value="{{ form.group.value|default:'' }}" required>
                         </div>
                         {% if form.group.errors %}
                             <div class="text-danger small mt-1">
@@ -106,7 +106,7 @@
                         <label class="form-label fw-semibold">Студенческий билет</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-id-card"></i></span>
-                            <input type="text" name="student_id" class="form-control" placeholder="255077" value="{{ form.student_id.value|default:'' }}" required>
+                            <input oninput="checkXSS()"  id="first" type="text" name="student_id" class="form-control" placeholder="255077" value="{{ form.student_id.value|default:'' }}" required>
                         </div>
                         {% if form.student_id.errors %}
                             <div class="text-danger small mt-1">
@@ -123,7 +123,7 @@
                         <label class="form-label fw-semibold">Пароль</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-key"></i></span>
-                            <input type="password" name="password1" class="form-control" placeholder="Минимум 8 символов" required>
+                            <input oninput="checkXSS()"  id="password" type="password" name="password1" class="form-control" placeholder="Минимум 8 символов" minlength="8" required>
                         </div>
                         {% if form.password1.errors %}
                             <div class="text-danger small mt-1">
@@ -140,7 +140,7 @@
                         <label class="form-label fw-semibold">Подтверждение пароля</label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fas fa-key"></i></span>
-                            <input type="password" name="password2" class="form-control" placeholder="Повторите пароль" required>
+                            <input  onclick="checkXSS()" id="password" type="password" name="password2" class="form-control" placeholder="Повторите пароль" required>
                         </div>
                         {% if form.password2.errors %}
                             <div class="text-danger small mt-1">
@@ -178,4 +178,40 @@
         </div>
     </div>
 </div>
+<script>
+    function addRepetitionValidator(inputId){
+        const input = document.getElementById(inputId);
+        if(!input){
+            console.error(`Элемент с id="${inputId}" не найден`);
+            return
+        }
+        input.addEventListener('input',function(){
+            if(/(.)\1{3}/.test(this.value)){
+                this.setCustomValidity("Нельзя вводить одиноковые символы более 3 раз подряд!");
+                this.reportValidity();
+            }else{
+                this.setCustomValidity("");
+            }
+        });
+    }
+    addRepetitionValidator('email');
+    addRepetitionValidator('first');
+    addRepetitionValidator('Name');
+    addRepetitionValidator('lastName');
+    addRepetitionValidator('password');
+    addRepetitionValidator('login');
+    function checkXSS(text){
+        if(text == null){
+            return '';
+        }
+        const map = {
+            '&': '&amp;',
+            '<': '&alt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+        };
+        return text.toString().replace(/[&<>"']/g, function(xss) {return map[xss];});
+    }
+</script>
 {% endblock %}
